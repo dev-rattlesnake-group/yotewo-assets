@@ -10467,8 +10467,8 @@ function initRateCalc() {
    cannot draw flag emoji (Windows) the platform's own SVG flag is shown
    (app.yotewo.com/assets/<cc>-<hash>.svg; the hash is the file's content
    hash, so it only changes if the flag itself changes).
-   Swapped here: the round Union Jack SVGs in widgets and the flag-uk images
-   in the Webflow hero cards. Added here: a flag in front of the job card
+   Swapped here: the round Union Jack SVGs in widgets, the CSS-drawn flags
+   (<i class="fl gb">) and the flag-uk images in the Webflow hero cards. Added here: a flag in front of the job card
    location ("United Kingdom / Hybrid", "Any Location / Remote"), as the
    platform shows it. Nodes added later are handled too. */
 (function () {
@@ -10560,6 +10560,11 @@ function initRateCalc() {
   /* The old flags. */
   function code(el) {
     if (el.tagName === "IMG") return /flag-uk|flag-gb|united-kingdom/i.test(el.getAttribute("src") || "") ? "GB" : null;
+    /* CSS-drawn flags in widgets: <i class="fl gb"> (hour cap mockup). */
+    if (el.tagName === "I") {
+      var k = [].slice.call(el.classList).filter(function (c) { return /^[a-z]{2}$/.test(c) && c !== "fl"; })[0];
+      return k ? k.toUpperCase() : null;
+    }
     return el.querySelector('path[fill="#012169"]') && el.querySelector('path[stroke="#c8102e"]') ? "GB" : null;
   }
   /* Job cards: "<Country> / <Mode>" under the role title. */
@@ -10576,7 +10581,7 @@ function initRateCalc() {
   }
   function sweep(root) {
     if (!root || !root.querySelectorAll) return;
-    var SEL = 'img.hero-talent_flag, img[src*="flag-uk"], .lw svg';
+    var SEL = 'img.hero-talent_flag, img[src*="flag-uk"], .lw svg, .lw i.fl';
     var l = [].slice.call(root.querySelectorAll(SEL));
     if (root.matches && root.matches(SEL)) l.push(root);
     for (var i = 0; i < l.length; i++) {

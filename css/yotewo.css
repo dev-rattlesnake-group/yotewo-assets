@@ -533,3 +533,6 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 /* 121. Job card location with the country flag in front (as on the platform) */
 .div-talent-card-head .has-flag{display:flex;align-items:center;gap:.375em}
 .div-talent-card-head .has-flag>.flag-icon{font-size:1.15em}
+
+/* 122. Hour cap mockup (bento-interim-2): the CSS-drawn UK flags are replaced by the platform flag icon; same size as the matching card. */
+.lw-bento-interim-2 .flag-icon{font-size:calc(10.9*var(--u))!important}
