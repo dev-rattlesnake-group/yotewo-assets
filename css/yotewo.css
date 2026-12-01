@@ -517,3 +517,6 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 .div-slider-pagination .swiper-pagination-bullet,.div-slider-pagination.is-light .swiper-pagination-bullet{width:.375rem;height:.375rem;margin:0 .3125rem!important}
 .div-slider-pagination .swiper-pagination-bullet-active{width:1.125rem}
 }
+
+/* 118. Matching card: smaller status dots (client, 1 Dec). The green dots drop to 2-2.5px (were held at a 3px floor). Labels in the chips, the "Available" pill and "View Profile" are already centred on their capitals: Inter's ascender and descender (0.969 and 0.242 em) put the middle of the line box 0.363 em above the baseline, the middle of the cap height, and the pill paddings are symmetric. */
+.lw-matching .lw-dot{width:max(2px,round(calc(var(--s,2.6)*var(--u)),.5px));height:max(2px,round(calc(var(--s,2.6)*var(--u)),.5px))}
