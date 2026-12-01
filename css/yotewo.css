@@ -520,3 +520,8 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 
 /* 118. Matching card: smaller status dots (client, 1 Dec). The green dots drop to 2-2.5px (were held at a 3px floor). Labels in the chips, the "Available" pill and "View Profile" are already centred on their capitals: Inter's ascender and descender (0.969 and 0.242 em) put the middle of the line box 0.363 em above the baseline, the middle of the cap height, and the pill paddings are symmetric. */
 .lw-matching .lw-dot{width:max(2px,round(calc(var(--s,2.6)*var(--u)),.5px));height:max(2px,round(calc(var(--s,2.6)*var(--u)),.5px))}
+
+/* 119. Matching card optical centring (client, 1 Dec). Measured at 3.5x on the live card: the capitals of the chip labels sat 0.035 em above the chip centre and the green dots 0.035-0.04 em below the capitals beside them (Inter's caps are not exactly centred in its line box). The chip padding moves 0.035 em from bottom to top (height unchanged) and the dots rise 0.035 em; both now sit within 0.2px of centre at 3.5x. The button was already centred (text and icon within 0.15px). On iPhone, Apple Color Emoji draws the flag about 0.18 em below the text it sits in (client screenshot), so on iOS the flag is raised by that amount. */
+.lw-matching .lw-dot{translate:0 -.035em}
+.lw-matching .lw-mf .lw-chip{padding-top:calc(var(--py,1)*var(--u) + .035em);padding-bottom:calc(var(--py,1)*var(--u) - .035em)}
+@supports (-webkit-touch-callout:none){.flag-icon{translate:0 -.18em}}
