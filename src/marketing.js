@@ -10460,3 +10460,80 @@ function initRateCalc() {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
 })();
+
+/* ===== 61. Country flags as on app.yotewo.com (client, 1 Dec) =====
+   The platform shows a country as its flag emoji in a square box 1.3x the
+   text size (Apple, Segoe and Noto emoji fonts), and falls back to its own
+   SVG flag where the system cannot draw flag emoji (Windows). The site used
+   round SVG flags; every flag (widget templates, the find-jobs and job hero
+   card) is swapped for the same format here, including widgets drawn later. */
+(function () {
+  var FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", "Android Emoji", sans-serif';
+  /* Fallback flags, copied from app.yotewo.com/assets. */
+  var SVG = {
+    GB: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="100%" height="100%"><path fill="#00247d" d="M8 195.3v672c170.8-85.3 341-54.5 513.3-28C676.5 863 833.4 883.9 992 804.8v-672c-170.8 85.2-341 54.4-513.3 28C323.5 136.7 166.6 116 8 195.1"/><path fill="#fff" d="M8 195.3A514 514 0 0 1 118 155c126 56.1 252 161 382 270 126-66.6 252.3-132.5 382-252a513 513 0 0 0 110-40.2V208C865.9 357 739.9 443 610 516c125.8 101 252.3 189.7 382 213.5v75.1A514 514 0 0 1 882 845c-126-56.1-252-161-382-270-126 66.6-252.3 132.5-382 252A513 513 0 0 0 8 867.2v-75C134.1 643 260.1 557 390 484.1 264.2 383 137.7 294.2 8 270.4z"/><path fill="#cf142b" d="M500 500v-50c138.1-73 276.6-145 418.7-287.4a515 515 0 0 0 73.3-29.8C829.5 324.8 667.3 411.6 500 500l73.3 11C711.1 624.4 850 728.5 992 754.7v50C829.5 775 667.5 640.4 500 500v50C361.9 623 223.4 695 81.3 837.5A515 515 0 0 0 8 867.3C170.6 675 332.7 588.3 500 500l-73.3-11C288.9 375.6 150 271.5 8 245.3v-50C170.5 225 332.5 359.7 500 500"/><path fill="#fff" d="M582 176.2v224c135 18.4 271 25.9 410-43.4v224c-135.5 67.5-270.5 62.4-410 43.4v224c-54.1-7.4-108.2-16.8-164-24.4v-224c-135-18.4-271-25.9-410 43.5v-224c135.5-67.6 270.5-62.5 410-43.5v-224c54.1 7.4 108.2 16.8 164 24.4"/><path fill="#cf142b" d="M549.2 171.5v268.8C694.9 462 841.9 476.4 992 401.6V536c-146.3 73-292 61-442.8 38.7v268.8l-98.4-15V559.7C305.1 538 158.1 523.6 8 598.5V464c146.3-73 292-61.1 442.8-38.8V156.5z"/><path fill="#1A1A1A" d="M8 195.3c170.8-85.3 341-54.5 513.3-28C676.5 191 833.4 211.8 992 132.7v672c-170.8 85.3-341 54.5-513.3 28C323.5 809 166.6 788.1 8 867.2zm31.3 19.4v604.5c306.5-128.2 611.1 96 921.5-33.7V180.9C654.2 309 349.5 84.9 39.3 214.6" opacity=".2"/></svg>'
+  };
+  var NAME = { GB: "United Kingdom" };
+  var ok = null;
+  /* Same test as the platform: draw the Ukrainian flag and look for its blue
+     and yellow; a system without flag emoji draws two letters instead. */
+  function emoji() {
+    if (ok !== null) return ok;
+    ok = false;
+    try {
+      var c = document.createElement("canvas"); c.width = c.height = 32;
+      var x = c.getContext("2d", { willReadFrequently: true });
+      x.textBaseline = "top"; x.font = "28px " + FONT; x.fillText("🇺🇦", 0, 0);
+      var d = x.getImageData(0, 0, 32, 32).data, b = false, y = false;
+      for (var i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 200) continue;
+        if (d[i + 2] > 120 && d[i] < 90) b = true;
+        if (d[i] > 190 && d[i + 1] > 150 && d[i + 2] < 110) y = true;
+        if (b && y) { ok = true; break; }
+      }
+    } catch (e) {}
+    return ok;
+  }
+  function make(cc) {
+    var s = document.createElement("span");
+    s.className = "flag-icon";
+    s.setAttribute("role", "img");
+    s.setAttribute("aria-label", NAME[cc] || cc);
+    s.setAttribute("title", NAME[cc] || cc);
+    /* 1.3x the text beside it, as on the platform (size 16 -> 20.8px box). */
+    s.style.cssText = "display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;font-size:1.3em;width:1em;height:1em;line-height:1;font-style:normal;color:#000;user-select:none;font-family:" + FONT;
+    if (!emoji() && SVG[cc]) s.innerHTML = SVG[cc];
+    else s.textContent = String.fromCodePoint(127462 + cc.charCodeAt(0) - 65, 127462 + cc.charCodeAt(1) - 65);
+    return s;
+  }
+  /* The old flags: round Union Jack SVGs in widgets, flag-uk images in the
+     Webflow hero cards. */
+  function code(el) {
+    if (el.tagName === "IMG") return /flag-uk|flag-gb|united-kingdom/i.test(el.getAttribute("src") || "") ? "GB" : null;
+    return el.querySelector('path[fill="#012169"]') && el.querySelector('path[stroke="#c8102e"]') ? "GB" : null;
+  }
+  function sweep(root) {
+    if (!root || !root.querySelectorAll) return;
+    var SEL = 'img.hero-talent_flag, img[src*="flag-uk"], .lw svg';
+    var l = [].slice.call(root.querySelectorAll(SEL));
+    if (root.matches && root.matches(SEL)) l.push(root);
+    for (var i = 0; i < l.length; i++) {
+      var el = l[i], cc = el.__fl ? null : code(el);
+      el.__fl = 1;
+      if (!cc) continue;
+      var f = make(cc);
+      el.parentNode.replaceChild(f, el);
+    }
+  }
+  function run() {
+    sweep(document.body);
+    if ("MutationObserver" in window) new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
+        var n = ms[i].addedNodes[j];
+        if (n.nodeType === 1) sweep(n);
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+})();
