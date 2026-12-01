@@ -505,3 +505,15 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 /* 115. Single card top edge (client, 1 Dec). The single cards of block 98 carried a light inset line along the top on top of their border, so the top edge read thicker than the sides. The inset line is gone; the border alone draws an even edge all round. */
 .lw .lw-solo{box-shadow:0 calc(2*var(--u)) calc(5*var(--u)) rgba(0,0,0,.14),0 calc(22*var(--u)) calc(48*var(--u)) rgba(0,0,0,.38)}
 .lw .lw-solo.lw-glass{box-shadow:0 calc(2*var(--u)) calc(5*var(--u)) rgba(0,0,0,.14),0 calc(22*var(--u)) calc(48*var(--u)) rgba(0,0,0,.32)}
+
+/* 116. Matching card even on every engine (client, 1 Dec, iPhone). The card had a fixed height of 200 frame units; Safari sets the text a little shorter than Chrome, so on iPhone the spare height collected under the button and the bottom padding looked twice the top. The card now hugs its content and stays centred in the stage (inset top and bottom, auto margins), so the padding is the same on all four sides everywhere; the rate and the button now share the bottom line (the button sat 1 unit higher). The section gaps inside are one value (8.3 units; was 8.3, 10.1 and 10.1). The flag sits at 1.1x the text (the platform's 1.3x reads too big at this size). */
+.lw-matching .lw-solo{top:0;bottom:0;height:-webkit-fit-content;height:fit-content;margin-block:auto}
+.lw-matching .lw-solo>.lw-between{align-items:flex-end}
+.lw .flag-icon{font-size:1.1em}
+
+/* 117. Step slider controls on phones (client, 1 Dec). On phones (below 480px) the steps swiper shows 1.08 slides with a 1rem gap, so the visible card is narrower than the row and sits left; the arrows and dots were centred on the full row and looked shifted right. The control row is now centred under the visible card. The dots are smaller on phones (6px, 18px active, 10px apart; were 8, 24 and 12). */
+@media screen and (max-width:479px){.div-steps-slider>.div-horizontal-center{padding-right:calc(7.4074% + 1rem);box-sizing:border-box}}
+@media screen and (max-width:767px){
+.div-slider-pagination .swiper-pagination-bullet,.div-slider-pagination.is-light .swiper-pagination-bullet{width:.375rem;height:.375rem;margin:0 .3125rem!important}
+.div-slider-pagination .swiper-pagination-bullet-active{width:1.125rem}
+}
