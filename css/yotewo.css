@@ -501,3 +501,7 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 /* 114. Hero ghost before the script is ready (client, 27 Nov, 23:40, home). While the hero lines waited for the script they were painted at 2% opacity, and on a dark hero that showed for a moment as dark text in the raw line layout before the real entrance. The waiting state is now 0.3% opacity (below one colour step, not visible, still counted by PageSpeed as painted). */
 @keyframes yt-hero-rise{from{opacity:.003;translate:0 1.25rem}}
 @keyframes yt-hero-rise2{from{opacity:.003;translate:0 1.25rem}}
+
+/* 115. Single card top edge (client, 1 Dec). The single cards of block 98 carried a light inset line along the top on top of their border, so the top edge read thicker than the sides. The inset line is gone; the border alone draws an even edge all round. */
+.lw .lw-solo{box-shadow:0 calc(2*var(--u)) calc(5*var(--u)) rgba(0,0,0,.14),0 calc(22*var(--u)) calc(48*var(--u)) rgba(0,0,0,.38)}
+.lw .lw-solo.lw-glass{box-shadow:0 calc(2*var(--u)) calc(5*var(--u)) rgba(0,0,0,.14),0 calc(22*var(--u)) calc(48*var(--u)) rgba(0,0,0,.32)}
