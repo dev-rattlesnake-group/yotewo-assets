@@ -529,3 +529,7 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 /* 120. "View Profile" label centred in every browser (client, 1 Dec). The label used line-height normal, and Inter's line gap is placed differently by WebKit and Blink, so on Safari the text sat high in the button. The label is now its own box: trimmed to the cap height and baseline where text-box is supported (Safari 18.2+, Chrome 133+), line-height 1 elsewhere, and the flex button centres that box, so the capitals sit on the button's centre line next to the icon. */
 .lw-matching .lw-btn .lb{display:block;line-height:1}
 @supports (text-box:trim-both cap alphabetic){.lw-matching .lw-btn .lb{text-box:trim-both cap alphabetic}}
+
+/* 121. Job card location with the country flag in front (as on the platform) */
+.div-talent-card-head .has-flag{display:flex;align-items:center;gap:.375em}
+.div-talent-card-head .has-flag>.flag-icon{font-size:1.15em}

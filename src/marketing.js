@@ -10462,18 +10462,36 @@ function initRateCalc() {
 })();
 
 /* ===== 61. Country flags as on app.yotewo.com (client, 1 Dec) =====
-   The platform shows a country as its flag emoji in a square box 1.3x the
-   text size (Apple, Segoe and Noto emoji fonts), and falls back to its own
-   SVG flag where the system cannot draw flag emoji (Windows). The site used
-   round SVG flags; every flag (widget templates, the find-jobs and job hero
-   card) is swapped for the same format here, including widgets drawn later. */
+   The platform's FlagIcon: a country is its flag emoji in a square box 1.3x
+   the text size, "Any location" is the globe emoji, and where the system
+   cannot draw flag emoji (Windows) the platform's own SVG flag is shown
+   (app.yotewo.com/assets/<cc>-<hash>.svg; the hash is the file's content
+   hash, so it only changes if the flag itself changes).
+   Swapped here: the round Union Jack SVGs in widgets and the flag-uk images
+   in the Webflow hero cards. Added here: a flag in front of the job card
+   location ("United Kingdom / Hybrid", "Any Location / Remote"), as the
+   platform shows it. Nodes added later are handled too. */
 (function () {
   var FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", "Android Emoji", sans-serif';
-  /* Fallback flags, copied from app.yotewo.com/assets. */
-  var SVG = {
-    GB: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="100%" height="100%"><path fill="#00247d" d="M8 195.3v672c170.8-85.3 341-54.5 513.3-28C676.5 863 833.4 883.9 992 804.8v-672c-170.8 85.2-341 54.4-513.3 28C323.5 136.7 166.6 116 8 195.1"/><path fill="#fff" d="M8 195.3A514 514 0 0 1 118 155c126 56.1 252 161 382 270 126-66.6 252.3-132.5 382-252a513 513 0 0 0 110-40.2V208C865.9 357 739.9 443 610 516c125.8 101 252.3 189.7 382 213.5v75.1A514 514 0 0 1 882 845c-126-56.1-252-161-382-270-126 66.6-252.3 132.5-382 252A513 513 0 0 0 8 867.2v-75C134.1 643 260.1 557 390 484.1 264.2 383 137.7 294.2 8 270.4z"/><path fill="#cf142b" d="M500 500v-50c138.1-73 276.6-145 418.7-287.4a515 515 0 0 0 73.3-29.8C829.5 324.8 667.3 411.6 500 500l73.3 11C711.1 624.4 850 728.5 992 754.7v50C829.5 775 667.5 640.4 500 500v50C361.9 623 223.4 695 81.3 837.5A515 515 0 0 0 8 867.3C170.6 675 332.7 588.3 500 500l-73.3-11C288.9 375.6 150 271.5 8 245.3v-50C170.5 225 332.5 359.7 500 500"/><path fill="#fff" d="M582 176.2v224c135 18.4 271 25.9 410-43.4v224c-135.5 67.5-270.5 62.4-410 43.4v224c-54.1-7.4-108.2-16.8-164-24.4v-224c-135-18.4-271-25.9-410 43.5v-224c135.5-67.6 270.5-62.5 410-43.5v-224c54.1 7.4 108.2 16.8 164 24.4"/><path fill="#cf142b" d="M549.2 171.5v268.8C694.9 462 841.9 476.4 992 401.6V536c-146.3 73-292 61-442.8 38.7v268.8l-98.4-15V559.7C305.1 538 158.1 523.6 8 598.5V464c146.3-73 292-61.1 442.8-38.8V156.5z"/><path fill="#1A1A1A" d="M8 195.3c170.8-85.3 341-54.5 513.3-28C676.5 191 833.4 211.8 992 132.7v672c-170.8 85.3-341 54.5-513.3 28C323.5 809 166.6 788.1 8 867.2zm31.3 19.4v604.5c306.5-128.2 611.1 96 921.5-33.7V180.9C654.2 309 349.5 84.9 39.3 214.6" opacity=".2"/></svg>'
-  };
-  var NAME = { GB: "United Kingdom" };
+  var APP = "https://app.yotewo.com/assets/";
+  /* GB inline, so the most common flag needs no request. */
+  var GB = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="100%" height="100%"><path fill="#00247d" d="M8 195.3v672c170.8-85.3 341-54.5 513.3-28C676.5 863 833.4 883.9 992 804.8v-672c-170.8 85.2-341 54.4-513.3 28C323.5 136.7 166.6 116 8 195.1"/><path fill="#fff" d="M8 195.3A514 514 0 0 1 118 155c126 56.1 252 161 382 270 126-66.6 252.3-132.5 382-252a513 513 0 0 0 110-40.2V208C865.9 357 739.9 443 610 516c125.8 101 252.3 189.7 382 213.5v75.1A514 514 0 0 1 882 845c-126-56.1-252-161-382-270-126 66.6-252.3 132.5-382 252A513 513 0 0 0 8 867.2v-75C134.1 643 260.1 557 390 484.1 264.2 383 137.7 294.2 8 270.4z"/><path fill="#cf142b" d="M500 500v-50c138.1-73 276.6-145 418.7-287.4a515 515 0 0 0 73.3-29.8C829.5 324.8 667.3 411.6 500 500l73.3 11C711.1 624.4 850 728.5 992 754.7v50C829.5 775 667.5 640.4 500 500v50C361.9 623 223.4 695 81.3 837.5A515 515 0 0 0 8 867.3C170.6 675 332.7 588.3 500 500l-73.3-11C288.9 375.6 150 271.5 8 245.3v-50C170.5 225 332.5 359.7 500 500"/><path fill="#fff" d="M582 176.2v224c135 18.4 271 25.9 410-43.4v224c-135.5 67.5-270.5 62.4-410 43.4v224c-54.1-7.4-108.2-16.8-164-24.4v-224c-135-18.4-271-25.9-410 43.5v-224c135.5-67.6 270.5-62.5 410-43.5v-224c54.1 7.4 108.2 16.8 164 24.4"/><path fill="#cf142b" d="M549.2 171.5v268.8C694.9 462 841.9 476.4 992 401.6V536c-146.3 73-292 61-442.8 38.7v268.8l-98.4-15V559.7C305.1 538 158.1 523.6 8 598.5V464c146.3-73 292-61.1 442.8-38.8V156.5z"/><path fill="#1A1A1A" d="M8 195.3c170.8-85.3 341-54.5 513.3-28C676.5 191 833.4 211.8 992 132.7v672c-170.8 85.3-341 54.5-513.3 28C323.5 809 166.6 788.1 8 867.2zm31.3 19.4v604.5c306.5-128.2 611.1 96 921.5-33.7V180.9C654.2 309 349.5 84.9 39.3 214.6" opacity=".2"/></svg>';
+  /* cc:hash, or cc=file where the platform reuses another country's file. */
+  var FILES = "ad:CgUqStzK ae:aAB2II8E af:DsU4avo2 ag:DcaWRftm ai:Dq_RE-sy al:B_ai25e3 am:CcNvSLCy ao:CsKuJ_mp aq:CVBQGxXm ar:mS714ao1 as:1XGF4oN_ at:De4ijsi6 au:BQv2Mvb5 aw:fZPzEBEy ax:Dsqfoel4 az:DOXqqVMa ba:DWLiOQTe bb:CKCUN8nZ bd:8rN39Ezk be:C5UdI_hL bf:BB12F0yr bg:Docg0Apb bh:DATuVFk1 bi:C1RdSXOz bj:Ceevbd9J bl:P-ZQsxPi bm:B_qxGt8a bn:XLkPWyUD bo:BTsL_PJ9 bq:CJ9BzBYA br:maCoWKF3 bs:BY55NBBY bt:lGKKdJSD bv:B2F4f-zO bw:TeqMWUKU by:Dm3XnyY5 bz:B5kpwTrE ca:B7AI7qoA cc:Cw1e0GkR cd:DnK0W5ge cf:P1p4qRnz cg:CPIG-8hR ch:DDBvj6oP ci:COKzTlGu ck:HW9kpWLx cl:CxHFil_h cm:BvwotmMG cn:CJg_upUp co:Bv08f3bJ cr:By_rRw2D cu:DIq5Ik1i cv:DimOQKNh cw:DGGIv8EL cx:BwXbSjyo cy:B57drh5W cz:64WWCa3I de:BASl6GLp dj:DdTv-xcF dk:s61Y1XiC dm:Bak45ZJz do:CPqL-BlJ dz:DZNyywG4 ec:9F49OaKZ ee:q5w1F6f1 eg:CRMRtRjq eh:Bn6ahHGM er:BWc04aYN es:Bs9gAqpM et:DHsAQEQd fi:D_99U9GE fj:uCgq4JLQ fk:BjF0kYvM fm:BvFVg3HZ fo:BdpUAO6s fr:Dh2g8jGr ga:CiTsaktI gb:BWWrAB3r gd:BLAKHTLi ge:C3sRip8a gf:Db10H__b gg:aNbar2tc gh:LoQLmVIK gi:DQ9z7Pj7 gl:vAMHzRka gm:-ruhnGDG gn:fR_4FFHO gp:Cjxmt4nq gq:BALSpZut gr:B01d6vR8 gs:BC6LytF9 gt:BnvBqRgv gu:CWGej_qN gw:DW8aJ2uF gy:CiHsvRfL hk:C-mZffJX hm=au hn:CdrWqprU hr:CGwS3vVC ht:Ce4I08N7 hu:CNVrxkhA id:CHzD1iWz ie:UnG-9sBo il:Bqz1vVPI im:C5h0oULB in:SGEOQOOm io:lKdb_-GB iq:tbaYWHSc ir:C8vFwPCe is:0Q54VMh9 it:DiyfNMrq je:D4RA46Dx jm:AYK59b3k jo:BhvR7Dom jp:GaotgSr6 ke:C1VsvH7R kg:BrXt6KAE kh:Cu_KkTlb ki:BbNrUNJD km:G51Y5Aww kn:zrDIj7ej kp:EGprWzOd kr:BzCjcN9W kw:BHpY8dGq ky:DjChQal8 kz:DQHRnofw la:DaqOB8fv lb:DPt7oxN9 lc:C2zWTMdy li:DpRbL0Np lk:B3YUiBMT lr:Cf5qs5Dn ls:BuK_pWKL lt:B_CPMfQB lu:CSYkQSv2 lv:CNDsDYuC ly:noplZz8C ma:BzVc-w-y mc:BTr-UsqB md:DsC_eABY me:DCNEzk8y mf=fr mg:CfoNAajl mh:FHcz4wY8 mk:Bt-rcoP0 ml:CK1h5Rwl mm:Kpc8sXjP mn:Z1Pmu80e mo:MdwYNB53 mp:CldpSqai mq:CPrJPUmd mr:DXaeUoJx ms:CR3Qtsa1 mt:DMO-qE4i mu:BMBJRswc mv:DshHVqGG mw:C4PVHIbI mx:D_VjB9-T my:DA6EhsvI mz:5sU_V2ph na:DOzgZrqT nc:DDSI32ej ne:Dw3jBa6N nf:iZnb6jri ng:cDPMYe0f ni:13BlR04K nl:yvitORaR no=bv np:Cj7pAxbp nr:TW5S12s6 nu:K-WJBRz5 nz:BUOrEv63 om:C3DX8v6v pa:DTETDKVs pe:BfQTOaV- pf:DFKlDCT2 pg:D-kTSIse ph:vfC3uilr pk:bMJk9W_Y pl:BR8bZsMY pm:Ba2i2mx9 pn:Dwkwub6S pr:BKAFqB3m ps:DkKc6067 pt:C_q4tcc7 pw:xiqAqEix py:CRauzzAh qa:_9_MbFMl re:CNXgDZMO ro:BwNlN3r2 rs:B8L0AIku ru:NtOJrMzy rw:BMlyRF3t sa:BwLv1OuV sb:pUbiSWX6 sc:DX38-Ere sd:DkyvkqtP se:xTzwaHjb sg:CzqZ9TM3 sh:hPM_cS9G si:CFxxDWLt sj=bv sk:nGIU4_yK sl:DV0o7YzW sm:9pLhKPpG sn:BY3WF0ki so:rEtmdI3W sr:D22a7lYY ss:DifcgvO- st:CU3TMsyw sv:BIlEl0b_ sx:DbLaawCV sy:BXhX8IRE sz:B-7u2pYR tc:BOOHby6- td:DfcmgDLH tf:BxodZ-Zm tg:C1kRbfs4 th:Cf7WgCYY tj:C5aIOB7K tk:D3EB_YSi tl:BMhqO7Hk tm:CQdwcLGF tn:BDGNnOBd to:klUQvyyF tr:DRdhrzR_ tt:BlGrC-5m tv:BdBlaxlK tw:CpplRRl8 tz:BBjIkxs4 ua:B8qKbB6G ug:LaqtTTiw um:D8uW2uQ5 us=um uy:CagR37t- uz:CRErH1yX va:VYOvNWlR vc:IhHG1FAa ve:BM9R1hoO vg:CT3sduMa vi:xd8lFIAb vn:CM_KShgi vu:D5QdgNx6 wf:Cskau3uI ws:D4ETBhsG ye:BgTuNHzr yt:DuP1Kvf3 za:B5ancS9d zm:DYiuSEYk zw:Ck2oQblj";
+  var MAP = null;
+  function files() {
+    if (MAP) return MAP;
+    MAP = {};
+    FILES.split(" ").forEach(function (p) {
+      var m = p.match(/^([a-z]{2})([:=])(.+)$/);
+      if (m) MAP[m[1]] = m[2] === ":" ? m[1] + "-" + m[3] : null;
+    });
+    FILES.split(" ").forEach(function (p) {
+      var m = p.match(/^([a-z]{2})=([a-z]{2})$/);
+      if (m) MAP[m[1]] = MAP[m[2]];
+    });
+    return MAP;
+  }
   var ok = null;
   /* Same test as the platform: draw the Ukrainian flag and look for its blue
      and yellow; a system without flag emoji draws two letters instead. */
@@ -10494,23 +10512,67 @@ function initRateCalc() {
     } catch (e) {}
     return ok;
   }
+  function label(cc) {
+    if (cc === "GLOBE") return "Any location";
+    try { return new Intl.DisplayNames(["en"], { type: "region" }).of(cc); } catch (e) { return cc; }
+  }
+  var BOX = "display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;font-size:1.3em;width:1em;height:1em;line-height:1;font-style:normal;color:#000;user-select:none;font-family:" + FONT;
   function make(cc) {
-    var s = document.createElement("span");
+    var s = document.createElement("span"), name = label(cc);
     s.className = "flag-icon";
     s.setAttribute("role", "img");
-    s.setAttribute("aria-label", NAME[cc] || cc);
-    s.setAttribute("title", NAME[cc] || cc);
-    /* 1.3x the text beside it, as on the platform (size 16 -> 20.8px box). */
-    s.style.cssText = "display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;font-size:1.3em;width:1em;height:1em;line-height:1;font-style:normal;color:#000;user-select:none;font-family:" + FONT;
-    if (!emoji() && SVG[cc]) s.innerHTML = SVG[cc];
+    s.setAttribute("aria-label", name);
+    s.setAttribute("title", name);
+    s.style.cssText = BOX;
+    if (cc === "GLOBE") s.textContent = "🌐";
+    else if (emoji()) s.textContent = String.fromCodePoint(127462 + cc.charCodeAt(0) - 65, 127462 + cc.charCodeAt(1) - 65);
+    else if (cc === "GB") s.innerHTML = GB;
+    else if (files()[cc.toLowerCase()]) {
+      var im = document.createElement("img");
+      im.src = APP + files()[cc.toLowerCase()] + ".svg";
+      im.alt = ""; im.loading = "lazy"; im.decoding = "async";
+      im.style.cssText = "width:100%;height:100%;display:block";
+      s.appendChild(im);
+    }
     else s.textContent = String.fromCodePoint(127462 + cc.charCodeAt(0) - 65, 127462 + cc.charCodeAt(1) - 65);
     return s;
   }
-  /* The old flags: round Union Jack SVGs in widgets, flag-uk images in the
-     Webflow hero cards. */
+  /* Country name -> code, from the same region names the platform shows. */
+  var NAMES = null;
+  function byName(n) {
+    n = (n || "").trim().toLowerCase();
+    if (!n) return null;
+    if (/^(any location|anywhere|worldwide|global)$/.test(n)) return "GLOBE";
+    if (!NAMES) {
+      NAMES = { "uk": "GB", "great britain": "GB", "england": "GB", "scotland": "GB", "wales": "GB", "northern ireland": "GB",
+        "usa": "US", "us": "US", "united states of america": "US", "uae": "AE", "the netherlands": "NL", "holland": "NL",
+        "czech republic": "CZ", "turkey": "TR", "russia": "RU", "south korea": "KR", "korea": "KR" };
+      try {
+        var dn = new Intl.DisplayNames(["en"], { type: "region" });
+        Object.keys(files()).forEach(function (k) {
+          var cc = k.toUpperCase(), nm = dn.of(cc);
+          if (nm && nm !== cc) NAMES[nm.toLowerCase()] = cc;
+        });
+      } catch (e) {}
+    }
+    return NAMES[n] || null;
+  }
+  /* The old flags. */
   function code(el) {
     if (el.tagName === "IMG") return /flag-uk|flag-gb|united-kingdom/i.test(el.getAttribute("src") || "") ? "GB" : null;
     return el.querySelector('path[fill="#012169"]') && el.querySelector('path[stroke="#c8102e"]') ? "GB" : null;
+  }
+  /* Job cards: "<Country> / <Mode>" under the role title. */
+  var LOC = ".div-talent-card-head .text-size-xxsmall";
+  function loc(el) {
+    if (el.__fl) return;
+    el.__fl = 1;
+    if (el.querySelector(".flag-icon")) return;
+    var t = el.textContent.trim(), m = t.match(/^([^\/]+?)\s*\/\s*\S/);
+    var cc = m && byName(m[1]);
+    if (!cc) return;
+    el.classList.add("has-flag");
+    el.insertBefore(make(cc), el.firstChild);
   }
   function sweep(root) {
     if (!root || !root.querySelectorAll) return;
@@ -10521,16 +10583,18 @@ function initRateCalc() {
       var el = l[i], cc = el.__fl ? null : code(el);
       el.__fl = 1;
       if (!cc) continue;
-      var f = make(cc);
-      el.parentNode.replaceChild(f, el);
+      el.parentNode.replaceChild(make(cc), el);
     }
+    var c = [].slice.call(root.querySelectorAll(LOC));
+    if (root.matches && root.matches(LOC)) c.push(root);
+    c.forEach(loc);
   }
   function run() {
     sweep(document.body);
     if ("MutationObserver" in window) new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
         var n = ms[i].addedNodes[j];
-        if (n.nodeType === 1) sweep(n);
+        if (n.nodeType === 1 && !(n.classList && n.classList.contains("flag-icon"))) sweep(n);
       }
     }).observe(document.body, { childList: true, subtree: true });
   }
