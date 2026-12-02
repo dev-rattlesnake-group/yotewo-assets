@@ -10632,3 +10632,98 @@ function initRateCalc() {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
 })();
+
+/* ===== 62. Careers role pages: JobPosting markup and closed roles (client, 2 Dec) =====
+   /careers-role/<slug>. JobPosting JSON-LD is built from what the page shows:
+   title (h1.gl-title), description (.career-rich), badges (.careers-role_meta >
+   .careers-badge: department, seniority, work mode, location, employment type).
+   datePosted: [data-job-posted] (CMS "Date Posted", bound in Designer) or the
+   item's CMS creation date below. A role without a date gets no markup.
+   Closed roles (CMS switch "Closed"): a [data-job-closed] marker bound in the
+   template (attribute value "true", or an element whose conditional visibility
+   follows the switch) adds noindex, drops the markup, shows a notice and hides
+   Apply. Fill the role by: switch Closed on, publish; later delete the item and
+   add a 301 to /careers. */
+(function () {
+  if (!/^\/careers-role\/[^/]+\/?$/.test(location.pathname)) return;
+  var CREATED = {
+    "ecosystem-partnerships-manager": "2026-10-25",
+    "seo-manager": "2026-10-25",
+    "technical-copywriter": "2026-10-25"
+  };
+  function txt(el) { return el ? (el.textContent || "").replace(/\s+/g, " ").trim() : ""; }
+  function run() {
+    var main = document.querySelector("main") || document.body;
+    var h1 = main.querySelector("h1.gl-title, h1");
+    var title = txt(h1);
+    if (!title) return;
+    var slug = location.pathname.replace(/\/$/, "").split("/").pop();
+    var data = main.querySelector("[data-job]") || document.querySelector("[data-job]");
+    var flag = document.querySelector("[data-job-closed]");
+    var closed = false;
+    if (flag) {
+      var v = (flag.getAttribute("data-job-closed") || "").toLowerCase();
+      if (v === "true") closed = true;
+      else if (v === "" && !flag.classList.contains("w-condition-invisible")) closed = true;
+    }
+    if (closed) {
+      var m = document.querySelector('meta[name="robots"]');
+      if (!m) { m = document.createElement("meta"); m.name = "robots"; document.head.appendChild(m); }
+      m.content = "noindex, follow";
+      [].forEach.call(document.querySelectorAll("[data-career-apply], .careers-role_link"), function (a) { a.style.display = "none"; });
+      if (h1 && !main.querySelector(".careers-closed")) {
+        var n = document.createElement("p");
+        n.className = "careers-closed";
+        n.innerHTML = 'This role is closed. <a href="/careers">See open roles</a>';
+        h1.parentNode.insertBefore(n, h1.nextSibling);
+      }
+      return;
+    }
+    var posted = (data && data.getAttribute("data-job-posted")) || (document.querySelector("[data-job-posted]") || { getAttribute: function () { return ""; } }).getAttribute("data-job-posted") || CREATED[slug] || "";
+    var d = posted ? new Date(posted) : null;
+    if (!d || isNaN(d)) return;
+    var badges = [].map.call(main.querySelectorAll(".careers-role_meta .careers-badge"), txt);
+    var type = null, remote = false, place = "";
+    badges.forEach(function (b) {
+      var k = b.toLowerCase().replace(/[\s_]+/g, "-");
+      if (k === "full-time") type = "FULL_TIME";
+      else if (k === "part-time") type = "PART_TIME";
+      else if (k === "contract" || k === "contractor") type = "CONTRACTOR";
+      else if (k === "remote") remote = true;
+      else if (/united kingdom|^uk$|london|england/i.test(b)) place = b;
+    });
+    var rich = main.querySelector(".career-rich");
+    var desc = rich ? rich.innerHTML.trim() : "";
+    if (!desc) return;
+    var org = { "@type": "Organization", "name": "Yotewo", "sameAs": "https://www.yotewo.com/", "logo": "https://www.yotewo.com/favicon.ico" };
+    var logo = document.querySelector('script[type="application/ld+json"]');
+    try { var o = logo && JSON.parse(logo.textContent); if (o && o.logo) org.logo = typeof o.logo === "string" ? o.logo : o.logo.url || org.logo; } catch (e) {}
+    var job = {
+      "@context": "https://schema.org",
+      "@type": "JobPosting",
+      "title": title,
+      "description": desc,
+      "datePosted": d.toISOString().slice(0, 10),
+      "hiringOrganization": org,
+      "directApply": false,
+      "url": location.origin + location.pathname.replace(/\/$/, "")
+    };
+    if (type) job.employmentType = type;
+    var city = /london/i.test(place) ? "London" : null;
+    if (remote) {
+      job.jobLocationType = "TELECOMMUTE";
+      job.applicantLocationRequirements = { "@type": "Country", "name": "United Kingdom" };
+    }
+    if (!remote || city) {
+      job.jobLocation = { "@type": "Place", "address": { "@type": "PostalAddress", "addressCountry": "GB" } };
+      if (city) job.jobLocation.address.addressLocality = city;
+    }
+    var s = document.createElement("script");
+    s.type = "application/ld+json";
+    s.setAttribute("data-jobposting", "");
+    s.textContent = JSON.stringify(job);
+    document.head.appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+})();

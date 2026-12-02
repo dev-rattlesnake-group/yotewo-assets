@@ -539,3 +539,7 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 
 /* 123. Process steps, smooth step switch (client, 2 Dec). Block 89 (glass blur dropped on hidden step layers) now applies on iOS Safari only, where the bug was; elsewhere the blur stays rastered on the layer's own compositor layer, so switching steps is a pure opacity change and does not repaint the glass. The progress line grows with transform (marketing.js 29). */
 .div-process-line-fill{transition:none!important}
+
+/* 124. Careers role page: notice for a closed role (marketing.js 62) */
+.careers-closed{margin:.75rem 0 0;padding:.75rem 1rem;border-radius:.5rem;background:rgba(127,127,127,.12);font-size:.95em}
+.careers-closed a{text-decoration:underline}
