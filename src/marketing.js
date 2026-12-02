@@ -10637,28 +10637,20 @@ function initRateCalc() {
    /careers-role/<slug>. JobPosting JSON-LD is built from what the page shows:
    title (h1.gl-title), description (.career-rich), badges (.careers-role_meta >
    .careers-badge: department, seniority, work mode, location, employment type).
-   datePosted: [data-job-posted] (CMS "Date Posted", bound in Designer) or the
-   item's CMS creation date below. A role without a date gets no markup.
-   Closed roles (CMS switch "Closed"): a [data-job-closed] marker bound in the
-   template (attribute value "true", or an element whose conditional visibility
-   follows the switch) adds noindex, drops the markup, shows a notice and hides
-   Apply. Fill the role by: switch Closed on, publish; later delete the item and
+   datePosted: hidden [data-job-posted-text] bound to CMS "Date Posted"; a role
+   without a date gets no markup. Closed roles (CMS switch "Closed"): hidden
+   [data-job-closed] div whose visibility is bound to the switch (Webflow adds
+   w-condition-invisible while the role is open) adds noindex, drops the
+   markup, shows a notice and hides Apply. Fill the role by: switch Closed on, publish; later delete the item and
    add a 301 to /careers. */
 (function () {
   if (!/^\/careers-role\/[^/]+\/?$/.test(location.pathname)) return;
-  var CREATED = {
-    "ecosystem-partnerships-manager": "2026-10-25",
-    "seo-manager": "2026-10-25",
-    "technical-copywriter": "2026-10-25"
-  };
   function txt(el) { return el ? (el.textContent || "").replace(/\s+/g, " ").trim() : ""; }
   function run() {
     var main = document.querySelector("main") || document.body;
     var h1 = main.querySelector("h1.gl-title, h1");
     var title = txt(h1);
     if (!title) return;
-    var slug = location.pathname.replace(/\/$/, "").split("/").pop();
-    var data = main.querySelector("[data-job]") || document.querySelector("[data-job]");
     var flag = document.querySelector("[data-job-closed]");
     var closed = false;
     if (flag) {
@@ -10679,7 +10671,8 @@ function initRateCalc() {
       }
       return;
     }
-    var posted = (data && data.getAttribute("data-job-posted")) || (document.querySelector("[data-job-posted]") || { getAttribute: function () { return ""; } }).getAttribute("data-job-posted") || CREATED[slug] || "";
+    var pe = document.querySelector("[data-job-posted-text]");
+    var posted = pe ? txt(pe) : "";
     var d = posted ? new Date(posted) : null;
     if (!d || isNaN(d)) return;
     var badges = [].map.call(main.querySelectorAll(".careers-role_meta .careers-badge"), txt);

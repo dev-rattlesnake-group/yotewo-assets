@@ -543,3 +543,4 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 /* 124. Careers role page: notice for a closed role (marketing.js 62) */
 .careers-closed{margin:.75rem 0 0;padding:.75rem 1rem;border-radius:.5rem;background:rgba(127,127,127,.12);font-size:.95em}
 .careers-closed a{text-decoration:underline}
+[data-job-closed],[data-job-posted-text]{display:none!important}
