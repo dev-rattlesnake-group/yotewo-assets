@@ -10688,15 +10688,13 @@ function initRateCalc() {
     var rich = main.querySelector(".career-rich");
     var desc = rich ? rich.innerHTML.trim() : "";
     if (!desc) return;
-    var org = { "@type": "Organization", "name": "Yotewo", "sameAs": "https://www.yotewo.com/", "logo": "https://www.yotewo.com/favicon.ico" };
-    var logo = document.querySelector('script[type="application/ld+json"]');
-    try { var o = logo && JSON.parse(logo.textContent); if (o && o.logo) org.logo = typeof o.logo === "string" ? o.logo : o.logo.url || org.logo; } catch (e) {}
+    var org = { "@type": "Organization", "name": "Yotewo", "sameAs": "https://www.yotewo.com/" };
     var job = {
       "@context": "https://schema.org",
       "@type": "JobPosting",
       "title": title,
       "description": desc,
-      "datePosted": d.toISOString().slice(0, 10),
+      "datePosted": d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2),
       "hiringOrganization": org,
       "directApply": false,
       "url": location.origin + location.pathname.replace(/\/$/, "")
