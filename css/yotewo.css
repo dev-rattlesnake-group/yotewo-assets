@@ -380,7 +380,7 @@ html.rg-wait [data-reveal-group]>*,html.rg-wait .section .container>*,html.rg-wa
 .nav-item.w--current{color:inherit}
 
 /* 89. iOS Safari: a widget layer faded out with opacity 0 (process stage pictures switching steps) still painted the top edge of its glass cards' backdrop blur as a thin coloured line over the active picture (client 25 Nov, Matching step on phones). Hidden layers drop the backdrop blur. */
-.lw-host[style*="opacity: 0"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@supports (-webkit-touch-callout:none){.lw-host[style*="opacity: 0"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 
 /* 90. Hire page chat (skills-hero-chat): the arrow sat at a fixed left offset at the top of each candidate row, so on phones it floated over empty space next to the rate (client 25 Nov). Pinned to the right edge, vertically centred. */
 .lw-skills-hero-chat .ar{left:auto!important;right:calc(14*var(--u))!important;top:50%!important;translate:0 -50%}
@@ -536,3 +536,6 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 
 /* 122. Hour cap mockup (bento-interim-2): the CSS-drawn UK flags are replaced by the platform flag icon; same size as the matching card. */
 .lw-bento-interim-2 .flag-icon{font-size:calc(10.9*var(--u))!important}
+
+/* 123. Process steps, smooth step switch (client, 2 Dec). Block 89 (glass blur dropped on hidden step layers) now applies on iOS Safari only, where the bug was; elsewhere the blur stays rastered on the layer's own compositor layer, so switching steps is a pure opacity change and does not repaint the glass. The progress line grows with transform (marketing.js 29). */
+.div-process-line-fill{transition:none!important}

@@ -4348,39 +4348,61 @@ function initProcessSteps() {
     return r.top + r.height / 2;
   };
 
+  /* 2 Dec (client: the UI shots stutter while the progress line scrolls).
+     Every frame first reads all positions, then writes: the old loop wrote
+     the line height and then read the next block's positions, which forced
+     a layout per block per frame. The line grows with transform scaleY
+     (compositor only) instead of its height, so a scroll frame no longer
+     relayouts the steps column. */
+  items.forEach((it) => {
+    if (!it.fill) return;
+    it.fill.style.height = "100%";
+    it.fill.style.transformOrigin = "50% 0";
+    it.fill.style.transform = "scaleY(0)";
+    it.fill.style.willChange = "transform";
+  });
   function update() {
     const vh = window.innerHeight;
-    items.forEach((it) => {
-      if (!it.steps.length) return;
+    const plan = items.map((it) => {
+      if (!it.steps.length) return null;
       /* The trigger sits in the middle of the screen. Near the end of the
          block it slides down to the bottom edge as the block bottom comes in,
          so the last steps light up one after another (3, then 4) instead of
          jumping straight to the last one. */
       const dist = it.root.getBoundingClientRect().bottom - (vh - 24);
       const t = Math.max(vh * 0.5, Math.min(vh, vh - dist));
+      const anchors = it.steps.map(anchor);
       let active = 0;
-      it.steps.forEach((step, i) => {
-        if (anchor(step) <= t) active = i;
-      });
+      anchors.forEach((a, i) => { if (a <= t) active = i; });
       const last = it.steps.length - 1;
-      const atEnd = dist <= 0 && anchor(it.steps[last]) < vh;
+      const atEnd = dist <= 0 && anchors[last] < vh;
       if (atEnd) active = last;
       /* Client, 15 Nov 2026: a clicked step stays the active one (blue) until
          the visitor scrolls on, also near the end of the block where the
          scroll position alone would light the last step. */
       if (it.pin !== null) active = it.pin;
+      let k = null;
       if (it.line && it.fill) {
         const r = it.line.getBoundingClientRect();
         const h = it.pin !== null
-          ? Math.max(0, Math.min(r.height, anchor(it.steps[it.pin]) - r.top))
+          ? Math.max(0, Math.min(r.height, anchors[it.pin] - r.top))
           : atEnd ? r.height : Math.max(0, Math.min(r.height, t - r.top));
-        it.fill.style.height = h + "px";
+        k = r.height ? h / r.height : 0;
       }
-      if (active === it.current) return;
-      it.current = active;
-      it.steps.forEach((step, i) => step.classList.toggle("is-active", i === active));
+      return { active, k };
+    });
+    items.forEach((it, n) => {
+      const p = plan[n];
+      if (!p) return;
+      if (p.k !== null && p.k !== it.k) {
+        it.k = p.k;
+        it.fill.style.transform = "scaleY(" + p.k.toFixed(4) + ")";
+      }
+      if (p.active === it.current) return;
+      it.current = p.active;
+      it.steps.forEach((step, i) => step.classList.toggle("is-active", i === p.active));
       it.images.forEach((img) =>
-        img.classList.toggle("is-active", +img.getAttribute("data-process-image") === active)
+        img.classList.toggle("is-active", +img.getAttribute("data-process-image") === p.active)
       );
     });
   }
@@ -8764,6 +8786,10 @@ function initLiveWidgets() {
         layer.style.opacity = on ? "" : "0";
         layer.style.pointerEvents = on ? "auto" : "none";
       };
+      /* 2 Dec: every step layer keeps its own compositor layer, so a step
+         switch is an opacity change on the GPU, not a repaint of the glass
+         cards (their backdrop blur stays rastered). */
+      layer.style.willChange = "opacity";
       sync();
       new MutationObserver(sync).observe(img, { attributes: true, attributeFilter: ["class"] });
     }
