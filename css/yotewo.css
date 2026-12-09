@@ -575,12 +575,12 @@ label.ck-row{cursor:pointer}
 @media (max-width:479px){.ck{left:.75rem;right:.75rem;bottom:.75rem;width:auto}.ck-btn{flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){.ck{transition:none}}
 /* Cookies Policy table and numbered clauses */
-.legal-rich .legal-table-wrap{overflow-x:auto;margin:0 0 1.25rem;border:1px solid #e9eaec;border-radius:.75rem}
+.legal-rich .legal-table-wrap,.legal-rich div:has(>table.legal-table){overflow-x:auto;margin:0 0 1.25rem;border:1px solid #e9eaec;border-radius:.75rem}
 .legal-rich .legal-table{width:100%;min-width:40rem;border-collapse:collapse;font-size:.8125rem;line-height:1.25rem}
 .legal-rich .legal-table th,.legal-rich .legal-table td{padding:.625rem .75rem;border-bottom:1px solid #e9eaec;text-align:left;vertical-align:top;color:#717684}
 .legal-rich .legal-table th{background:#f7f7f8;color:#0b0c0e;font-weight:500}
 .legal-rich .legal-table tr:last-child td{border-bottom:0}
 .legal-rich .legal-table code{font:500 .75rem/1.125rem ui-monospace,SFMono-Regular,Menlo,monospace;color:#0b0c0e;word-break:break-all}
 .legal-rich .legal-sub{margin-left:1.5rem}
-.legal-rich>.legal-part:first-child>.legal-h2:first-child{margin-top:0}
+.legal-rich>.legal-part:first-child>.legal-h2:first-child,.legal-rich>div:first-child>.legal-h2:first-child{margin-top:0}
 .legal-rich .legal-p.legal-sub{margin-left:1.5rem}
