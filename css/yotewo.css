@@ -570,6 +570,7 @@ label.ck-row{cursor:pointer}
 .ck-sw:focus-visible,.ck .ck-btn:focus-visible{outline:2px solid var(--color-scheme-1--blue);outline-offset:2px}
 .ck-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
 .ck .ck-btn{display:inline-flex;flex:1 1 auto;align-items:center;justify-content:center;padding:.3125rem .6875rem;text-align:center;cursor:pointer}
+.ck .ck-btn.is-light{background-color:var(--color-scheme-1--grey);border-color:var(--color-scheme-1--grey-line);color:var(--color-scheme-1--text)}
 .ck .ck-btn[hidden],.ck-panel[hidden]{display:none!important}
 @media (max-width:479px){.ck{left:.75rem;right:.75rem;bottom:.75rem;width:auto}.ck .ck-btn{flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){.ck,.ck-sw,.ck-sw::after{transition:none}}
