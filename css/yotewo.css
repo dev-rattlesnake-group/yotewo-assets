@@ -582,3 +582,5 @@ label.ck-row{cursor:pointer}
 .legal-rich .legal-table tr:last-child td{border-bottom:0}
 .legal-rich .legal-table code{font:500 .75rem/1.125rem ui-monospace,SFMono-Regular,Menlo,monospace;color:#0b0c0e;word-break:break-all}
 .legal-rich .legal-sub{margin-left:1.5rem}
+.legal-rich>.legal-part:first-child>.legal-h2:first-child{margin-top:0}
+.legal-rich .legal-p.legal-sub{margin-left:1.5rem}
