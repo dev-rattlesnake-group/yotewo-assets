@@ -10438,33 +10438,167 @@ function initRateCalc() {
 })();
 
 
-/* Analytics (17 Nov 2026, after the move to yotewo.com). Same IDs as the old WordPress site: GA4 G-XB7CSB61P9 and GTM-MWMPSQ9Q,
-   so reporting continues in the same property. As on the old site they load late so they never slow the first paint, but now on
-   whichever comes first: the first scroll / click / mouse move / touch, or 3.5 s after load (the old site waited for interaction
-   only and so lost visits that never moved the mouse). Note: the old site also loaded both GA4 and GTM; if the GTM container
-   fires the same GA4 tag, page views count twice (same as before). Only on yotewo.com, so staging and previews stay out of reports. */
+/* ===== 59. Cookie consent and analytics (9 Dec 2026, client's Cookies Policy of 8 Dec) =====
+   GDPR / UK GDPR + PECR: nothing but strictly necessary storage until the
+   visitor chooses. Banner: Accept all / Reject all / Settings, equal weight.
+   Choice is kept in the strictly necessary cookie yotewo_consent on .yotewo.com
+   for 12 months (value "v1.a1" analytics allowed, "v1.a0" refused, then
+   ".<unix seconds>"), so app.yotewo.com can read the same choice.
+   Analytics = GA4 G-XB7CSB61P9 (gtag.js, Google Consent Mode v2: ads storage
+   always denied, analytics_storage granted only after consent). The GTM
+   container GTM-MWMPSQ9Q is empty (no tags), so it is no longer loaded.
+   Refusing or withdrawing deletes the _ga cookies. "Cookie settings" link is
+   added after "Cookies Policy" in the footer; any [data-cookie-settings] element
+   or a#cookie-settings link opens the panel. window.YotewoConsent.{get,open}. */
 (function () {
-  if (!/(^|\.)yotewo\.com$/.test(location.hostname)) return;
-  var GA = "G-XB7CSB61P9", GTM = "GTM-MWMPSQ9Q", done = false, EV = ["scroll", "click", "mousemove", "touchstart", "keydown"];
+  var NAME = "yotewo_consent", VER = "v1", GA = "G-XB7CSB61P9", YEAR = 31536000;
+  var LIVE = /(^|\.)yotewo\.com$/.test(location.hostname);
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-  function add(src) { var s = document.createElement("script"); s.async = true; s.src = src; document.head.appendChild(s); }
-  function go() {
-    if (done) return; done = true;
-    EV.forEach(function (e) { window.removeEventListener(e, go, { passive: true }); });
-    /* Page speed (27 Nov): GA4 is no longer loaded on its own. The GTM
-       container already loads the same GA4 tag (G-XB7CSB61P9), so the direct
-       gtag.js was a second 190 KB copy and counted page views twice. */
-    if (!document.querySelector('script[src*="gtm.js?id=' + GTM + '"]')) {
-      window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-      add("https://www.googletagmanager.com/gtm.js?id=" + GTM);
+  gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied", wait_for_update: 500 });
+  function read() {
+    var m = document.cookie.match(/(?:^|;\s*)yotewo_consent=([^;]*)/);
+    if (!m) return null;
+    var v = decodeURIComponent(m[1]).split(".");
+    if (v[0] !== VER) return null;
+    return { analytics: v[1] === "a1", at: +v[2] || 0 };
+  }
+  function write(analytics) {
+    var val = VER + "." + (analytics ? "a1" : "a0") + "." + Math.floor(Date.now() / 1000);
+    var dom = LIVE ? "; Domain=.yotewo.com" : "";
+    document.cookie = NAME + "=" + val + "; Path=/; Max-Age=" + YEAR + dom + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+  }
+  function dropGa() {
+    document.cookie.split(";").forEach(function (c) {
+      var n = c.split("=")[0].trim();
+      if (n === "_ga" || n.indexOf("_ga_") === 0 || n === "_gid" || n === "_gat") {
+        ["", "; Domain=.yotewo.com", "; Domain=" + location.hostname].forEach(function (d) {
+          document.cookie = n + "=; Path=/; Max-Age=0" + d;
+        });
+      }
+    });
+  }
+  var gaLoaded = false;
+  function loadGa() {
+    if (gaLoaded || !LIVE) return; gaLoaded = true;
+    var s = document.createElement("script"); s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA;
+    document.head.appendChild(s);
+    gtag("js", new Date());
+    gtag("config", GA, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false });
+  }
+  /* Analytics loads late so it never slows the first paint: first scroll /
+     click / key / touch, or 10 s after load in idle time. */
+  function scheduleGa() {
+    var EV = ["scroll", "click", "mousemove", "touchstart", "keydown"], done = false;
+    function go() {
+      if (done) return; done = true;
+      EV.forEach(function (e) { window.removeEventListener(e, go, { passive: true }); });
+      loadGa();
+    }
+    EV.forEach(function (e) { window.addEventListener(e, go, { passive: true }); });
+    function later() { setTimeout(function () { (window.requestIdleCallback || setTimeout)(go, { timeout: 2000 }); }, 10000); }
+    if (document.readyState === "complete") later(); else window.addEventListener("load", later);
+  }
+  function apply(c, fromUser) {
+    if (c && c.analytics) {
+      gtag("consent", "update", { analytics_storage: "granted" });
+      if (fromUser) loadGa(); else scheduleGa();
+    } else {
+      gtag("consent", "update", { analytics_storage: "denied" });
+      dropGa();
     }
   }
-  EV.forEach(function (e) { window.addEventListener(e, go, { passive: true }); });
-  /* No interaction: load 10 s after the page has loaded, in idle time, so
-     the tags never compete with the first paint and first input. */
-  function later() { setTimeout(function () { (window.requestIdleCallback || setTimeout)(go, { timeout: 2000 }); }, 10000); }
-  if (document.readyState === "complete") later(); else window.addEventListener("load", later);
+
+  var root = null, panel = false;
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function close() { if (root) { root.classList.remove("is-open"); var r = root; setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 300); root = null; } }
+  function save(analytics) { write(analytics); apply({ analytics: analytics }, true); close(); }
+  function build(showPanel) {
+    if (root) { if (showPanel) togglePanel(true); return; }
+    var c = read();
+    root = el("div", "ck", null);
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-live", "polite");
+    root.setAttribute("aria-label", "Cookie settings");
+    root.innerHTML =
+      '<div class="ck-card">' +
+        '<p class="ck-title">Cookies on Yotewo</p>' +
+        '<p class="ck-text">We use strictly necessary cookies to run this site. With your permission, we would also like to use analytics cookies (Google Analytics) to see how the site is used and improve it. You can change your choice at any time through Cookie settings at the bottom of each page. <a href="/cookies-policy">Cookies Policy</a></p>' +
+        '<div class="ck-panel" hidden>' +
+          '<div class="ck-row"><div><p class="ck-row_t">Strictly necessary</p><p class="ck-row_d">Keep the site and your sign-in working and remember your cookie choices. Always on.</p></div><span class="ck-tag">Always on</span></div>' +
+          '<label class="ck-row"><div><p class="ck-row_t">Analytics</p><p class="ck-row_d">Google Analytics statistics about how visitors use the site. Set only with your consent.</p></div><input type="checkbox" class="ck-sw" data-ck="analytics"></label>' +
+        '</div>' +
+        '<div class="ck-actions">' +
+          '<button type="button" class="ck-btn" data-ck-act="settings">Settings</button>' +
+          '<button type="button" class="ck-btn" data-ck-act="reject">Reject all</button>' +
+          '<button type="button" class="ck-btn" data-ck-act="accept">Accept all</button>' +
+          '<button type="button" class="ck-btn" data-ck-act="save" hidden>Save choices</button>' +
+        '</div>' +
+      '</div>';
+    var sw = root.querySelector('[data-ck="analytics"]');
+    sw.checked = !!(c && c.analytics);
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-ck-act]");
+      if (!b) return;
+      var a = b.getAttribute("data-ck-act");
+      if (a === "accept") save(true);
+      else if (a === "reject") save(false);
+      else if (a === "save") save(sw.checked);
+      else if (a === "settings") togglePanel(true);
+    });
+    document.body.appendChild(root);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (root) root.classList.add("is-open"); }); });
+    if (showPanel) togglePanel(true);
+  }
+  function togglePanel(on) {
+    if (!root) return;
+    panel = on;
+    root.querySelector(".ck-panel").hidden = !on;
+    root.querySelector('[data-ck-act="settings"]').hidden = on;
+    root.querySelector('[data-ck-act="save"]').hidden = !on;
+    root.classList.toggle("has-panel", on);
+  }
+  function open() { build(true); }
+  window.YotewoConsent = { get: read, open: open };
+
+  /* Footer: "Cookie settings" right after the Cookies Policy link (the footer
+     menu is built by script from the CMS, so keep watching for it). */
+  function addFooterLink() {
+    var links = document.querySelectorAll('a.link-footer[href$="/cookies-policy"]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      if (a.nextElementSibling && a.nextElementSibling.hasAttribute("data-cookie-settings")) continue;
+      var b = document.createElement("a");
+      b.className = "link-footer";
+      b.href = "#cookie-settings";
+      b.textContent = "Cookie settings";
+      b.setAttribute("data-cookie-settings", "");
+      b.setAttribute("role", "button");
+      a.parentNode.insertBefore(b, a.nextSibling);
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest('[data-cookie-settings], a[href="#cookie-settings"]');
+    if (!t) return;
+    e.preventDefault();
+    open();
+  });
+
+  function run() {
+    var c = read();
+    apply(c, false);
+    if (!c) build(false);
+    addFooterLink();
+    if ("MutationObserver" in window) {
+      var mo = new MutationObserver(function () { addFooterLink(); });
+      mo.observe(document.body, { childList: true, subtree: true });
+      setTimeout(function () { mo.disconnect(); }, 15000);
+    }
+    if (location.hash === "#cookie-settings") open();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
 })();
 
 /* ===== 60. Event speakers without a photo (17 Nov): initials tile in place of the empty CMS image ===== */

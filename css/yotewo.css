@@ -548,3 +548,37 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 /* 125. Podcast covers without a CMS cover image (3 Dec: episode #35 has none). The cover is drawn by script and took its height from the image; an empty image is display:none, so the featured cover collapsed to 0. The wrapper keeps the 1600x984 ratio itself (same fix as blog block 95). */
 .pod-cover:has(>img.w-dyn-bind-empty){aspect-ratio:1600/984;width:100%}
 .pod-cover.is-square:has(>img.w-dyn-bind-empty){aspect-ratio:1}
+
+/* 126. Cookie banner and settings (marketing.js 59, 9 Dec). Accept and Reject have the same weight (ICO / EDPB: refusing must be as easy as accepting). */
+.ck{position:fixed;left:max(1rem,env(safe-area-inset-left));bottom:max(1rem,env(safe-area-inset-bottom));z-index:2147483000;width:min(26.5rem,calc(100vw - 2rem));opacity:0;transform:translateY(12px);transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1);pointer-events:none;font-family:Inter,system-ui,sans-serif}
+.ck.is-open{opacity:1;transform:none;pointer-events:auto}
+.ck-card{background:#fff;border:1px solid #e9eaec;border-radius:1rem;box-shadow:0 12px 40px rgba(11,12,14,.12),0 2px 6px rgba(11,12,14,.06);padding:1.25rem}
+.ck-title{margin:0 0 .5rem;color:#0b0c0e;font-size:1rem;line-height:1.5rem;font-weight:500;letter-spacing:-.2px}
+.ck-text{margin:0;color:#5e636e;font-size:.8125rem;line-height:1.25rem}
+.ck-text a{color:#0059ed;text-decoration:underline}
+.ck-panel{margin-top:1rem;border-top:1px solid #e9eaec}
+.ck-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid #e9eaec;cursor:default}
+label.ck-row{cursor:pointer}
+.ck-row_t{margin:0;color:#0b0c0e;font-size:.875rem;line-height:1.25rem;font-weight:500}
+.ck-row_d{margin:.125rem 0 0;color:#717684;font-size:.75rem;line-height:1.125rem}
+.ck-tag{flex:none;color:#717684;font-size:.75rem;white-space:nowrap}
+.ck-sw{flex:none;appearance:none;-webkit-appearance:none;position:relative;width:2.25rem;height:1.25rem;margin:0;border-radius:99px;background:#dee0e3;cursor:pointer;transition:background-color .2s}
+.ck-sw::after{content:"";position:absolute;top:2px;left:2px;width:1rem;height:1rem;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.ck-sw:checked{background:#0059ed}
+.ck-sw:checked::after{transform:translateX(1rem)}
+.ck-sw:focus-visible,.ck-btn:focus-visible{outline:2px solid #0059ed;outline-offset:2px}
+.ck-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.ck-btn{flex:1 1 auto;min-height:2.5rem;padding:.5rem .875rem;border:1px solid #0b0c0e;border-radius:.625rem;background:#0b0c0e;color:#fff;font:500 .8125rem/1.25rem Inter,system-ui,sans-serif;cursor:pointer;transition:opacity .2s}
+.ck-btn:hover{opacity:.85}
+.ck-btn[data-ck-act="settings"]{background:#fff;color:#0b0c0e;border-color:#dee0e3}
+.ck-btn[hidden],.ck-panel[hidden]{display:none}
+@media (max-width:479px){.ck{left:.75rem;right:.75rem;bottom:.75rem;width:auto}.ck-btn{flex:1 1 40%}}
+@media (prefers-reduced-motion:reduce){.ck{transition:none}}
+/* Cookies Policy table and numbered clauses */
+.legal-rich .legal-table-wrap{overflow-x:auto;margin:0 0 1.25rem;border:1px solid #e9eaec;border-radius:.75rem}
+.legal-rich .legal-table{width:100%;min-width:40rem;border-collapse:collapse;font-size:.8125rem;line-height:1.25rem}
+.legal-rich .legal-table th,.legal-rich .legal-table td{padding:.625rem .75rem;border-bottom:1px solid #e9eaec;text-align:left;vertical-align:top;color:#717684}
+.legal-rich .legal-table th{background:#f7f7f8;color:#0b0c0e;font-weight:500}
+.legal-rich .legal-table tr:last-child td{border-bottom:0}
+.legal-rich .legal-table code{font:500 .75rem/1.125rem ui-monospace,SFMono-Regular,Menlo,monospace;color:#0b0c0e;word-break:break-all}
+.legal-rich .legal-sub{margin-left:1.5rem}
