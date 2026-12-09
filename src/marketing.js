@@ -7229,7 +7229,7 @@ function initCmsMenu() {
     return null;
   }
   function writeCache(items) {
-    try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), items: items })); } catch (e) {}
+    if (!/(?:^|;\s*)yotewo_consent=v1\.a[01]\.f0/.test(document.cookie)) try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), items: items })); } catch (e) {}
   }
   function load() {
     if (document.querySelector("[data-nav-data]")) return Promise.resolve(parse(document));
@@ -9326,7 +9326,7 @@ function hpBase() {
   return fetch(HP_BASE + "frontend-engineers", { method: "HEAD", credentials: "same-origin" })
     .then(function (r) { return r.ok ? HP_BASE : "/hire-developers/"; })
     .catch(function () { return HP_BASE; })
-    .then(function (b) { HP_BASE_LIVE = b; try { sessionStorage.setItem("ytw-hp-base", b); } catch (e) {} return b; });
+    .then(function (b) { HP_BASE_LIVE = b; if (!/(?:^|;\s*)yotewo_consent=v1\.a[01]\.f0/.test(document.cookie)) try { sessionStorage.setItem("ytw-hp-base", b); } catch (e) {} return b; });
 }
 function hpFixLinks(root) {
   hpBase().then(function (b) {
@@ -10442,8 +10442,11 @@ function initRateCalc() {
    GDPR / UK GDPR + PECR: nothing but strictly necessary storage until the
    visitor chooses. Banner: Accept all / Reject all / Settings, equal weight.
    Choice is kept in the strictly necessary cookie yotewo_consent on .yotewo.com
-   for 12 months (value "v1.a1" analytics allowed, "v1.a0" refused, then
-   ".<unix seconds>"), so app.yotewo.com can read the same choice.
+   for 12 months, value "v1.a<0|1>.f<0|1>.<unix seconds>" (a = analytics,
+   opt-in; f = functionality, on unless the visitor objects, as in clause
+   3.1(c) of the policy), so app.yotewo.com can read the same choice.
+   Functionality here = the session caches of the menu (43) and hire-page base
+   (ytw-cms-menu-v3, ytw-hp-base); objecting clears them and stops caching.
    Analytics = GA4 G-XB7CSB61P9 (gtag.js, Google Consent Mode v2: ads storage
    always denied, analytics_storage granted only after consent). The GTM
    container GTM-MWMPSQ9Q is empty (no tags), so it is no longer loaded.
@@ -10461,10 +10464,10 @@ function initRateCalc() {
     if (!m) return null;
     var v = decodeURIComponent(m[1]).split(".");
     if (v[0] !== VER) return null;
-    return { analytics: v[1] === "a1", at: +v[2] || 0 };
+    return { analytics: v[1] === "a1", functional: v[2] !== "f0", at: +v[3] || 0 };
   }
-  function write(analytics) {
-    var val = VER + "." + (analytics ? "a1" : "a0") + "." + Math.floor(Date.now() / 1000);
+  function write(analytics, functional) {
+    var val = VER + "." + (analytics ? "a1" : "a0") + "." + (functional ? "f1" : "f0") + "." + Math.floor(Date.now() / 1000);
     var dom = LIVE ? "; Domain=.yotewo.com" : "";
     document.cookie = NAME + "=" + val + "; Path=/; Max-Age=" + YEAR + dom + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
   }
@@ -10501,6 +10504,9 @@ function initRateCalc() {
     if (document.readyState === "complete") later(); else window.addEventListener("load", later);
   }
   function apply(c, fromUser) {
+    if (c && c.functional === false) {
+      try { sessionStorage.removeItem("ytw-cms-menu-v3"); sessionStorage.removeItem("ytw-hp-base"); } catch (e) {}
+    }
     if (c && c.analytics) {
       gtag("consent", "update", { analytics_storage: "granted" });
       if (fromUser) loadGa(); else scheduleGa();
@@ -10510,10 +10516,10 @@ function initRateCalc() {
     }
   }
 
-  var root = null, panel = false;
+  var root = null;
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function close() { if (root) { root.classList.remove("is-open"); var r = root; setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 300); root = null; } }
-  function save(analytics) { write(analytics); apply({ analytics: analytics }, true); close(); }
+  function save(analytics, functional) { write(analytics, functional); apply({ analytics: analytics, functional: functional }, true); close(); }
   function build(showPanel) {
     if (root) { if (showPanel) togglePanel(true); return; }
     var c = read();
@@ -10527,6 +10533,7 @@ function initRateCalc() {
         '<p class="ck-text">We use strictly necessary cookies to run this site. With your permission, we would also like to use analytics cookies (Google Analytics) to see how the site is used and improve it. You can change your choice at any time through Cookie settings at the bottom of each page. <a href="/cookies-policy">Cookies Policy</a></p>' +
         '<div class="ck-panel" hidden>' +
           '<div class="ck-row"><div><p class="ck-row_t">Strictly necessary</p><p class="ck-row_d">Keep the site and your sign-in working and remember your cookie choices. Always on.</p></div><span class="ck-tag">Always on</span></div>' +
+          '<label class="ck-row"><div><p class="ck-row_t">Functionality</p><p class="ck-row_d">Keep the site menu in your browser tab so pages load faster. On unless you switch it off.</p></div><input type="checkbox" class="ck-sw" data-ck="functional"></label>' +
           '<label class="ck-row"><div><p class="ck-row_t">Analytics</p><p class="ck-row_d">Google Analytics statistics about how visitors use the site. Set only with your consent.</p></div><input type="checkbox" class="ck-sw" data-ck="analytics"></label>' +
         '</div>' +
         '<div class="ck-actions">' +
@@ -10536,15 +10543,16 @@ function initRateCalc() {
           '<button type="button" class="ck-btn" data-ck-act="save" hidden>Save choices</button>' +
         '</div>' +
       '</div>';
-    var sw = root.querySelector('[data-ck="analytics"]');
+    var sw = root.querySelector('[data-ck="analytics"]'), fw = root.querySelector('[data-ck="functional"]');
     sw.checked = !!(c && c.analytics);
+    fw.checked = !c || c.functional !== false;
     root.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-ck-act]");
       if (!b) return;
       var a = b.getAttribute("data-ck-act");
-      if (a === "accept") save(true);
-      else if (a === "reject") save(false);
-      else if (a === "save") save(sw.checked);
+      if (a === "accept") save(true, true);
+      else if (a === "reject") save(false, false);
+      else if (a === "save") save(sw.checked, fw.checked);
       else if (a === "settings") togglePanel(true);
     });
     document.body.appendChild(root);
@@ -10553,7 +10561,6 @@ function initRateCalc() {
   }
   function togglePanel(on) {
     if (!root) return;
-    panel = on;
     root.querySelector(".ck-panel").hidden = !on;
     root.querySelector('[data-ck-act="settings"]').hidden = on;
     root.querySelector('[data-ck-act="save"]').hidden = !on;
