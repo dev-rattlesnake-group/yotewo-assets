@@ -10537,10 +10537,10 @@ function initRateCalc() {
           '<label class="ck-row"><div><p class="ck-row_t">Analytics</p><p class="ck-row_d">Google Analytics statistics about how visitors use the site. Set only with your consent.</p></div><input type="checkbox" class="ck-sw" data-ck="analytics"></label>' +
         '</div>' +
         '<div class="ck-actions">' +
-          '<button type="button" class="ck-btn" data-ck-act="settings">Settings</button>' +
-          '<button type="button" class="ck-btn" data-ck-act="reject">Reject all</button>' +
-          '<button type="button" class="ck-btn" data-ck-act="accept">Accept all</button>' +
-          '<button type="button" class="ck-btn" data-ck-act="save" hidden>Save choices</button>' +
+          '<button type="button" class="button w-button w-variant-c152ca1a-f327-5478-d0c1-8aad055065b8 ck-btn is-light" data-ck-act="settings">Settings</button>' +
+          '<button type="button" class="button w-button w-variant-c152ca1a-f327-5478-d0c1-8aad055065b8 ck-btn is-light" data-ck-act="save" hidden>Save choices</button>' +
+          '<button type="button" class="button w-button w-variant-ad2a04de-50db-1d9e-3bfb-f9c7cb3b458f ck-btn" data-ck-act="reject">Reject all</button>' +
+          '<button type="button" class="button w-button w-variant-ad2a04de-50db-1d9e-3bfb-f9c7cb3b458f ck-btn" data-ck-act="accept">Accept all</button>' +
         '</div>' +
       '</div>';
     var sw = root.querySelector('[data-ck="analytics"]'), fw = root.querySelector('[data-ck="functional"]');
@@ -10556,6 +10556,7 @@ function initRateCalc() {
       else if (a === "settings") togglePanel(true);
     });
     document.body.appendChild(root);
+    if (window.ytBtnRoll) try { window.ytBtnRoll(); } catch (e) {}
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (root) root.classList.add("is-open"); }); });
     if (showPanel) togglePanel(true);
   }

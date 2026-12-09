@@ -549,31 +549,30 @@ html.yt-ready .main-wrapper>div>section:first-child :is(.container,.container-la
 .pod-cover:has(>img.w-dyn-bind-empty){aspect-ratio:1600/984;width:100%}
 .pod-cover.is-square:has(>img.w-dyn-bind-empty){aspect-ratio:1}
 
-/* 126. Cookie banner and settings (marketing.js 59, 9 Dec). Accept and Reject have the same weight (ICO / EDPB: refusing must be as easy as accepting). */
-.ck{position:fixed;left:max(1rem,env(safe-area-inset-left));bottom:max(1rem,env(safe-area-inset-bottom));z-index:2147483000;width:min(26.5rem,calc(100vw - 2rem));opacity:0;transform:translateY(12px);transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1);pointer-events:none;font-family:Inter,system-ui,sans-serif}
+/* 126. Cookie banner and settings (marketing.js 59, 9 Dec). Built from the site system: Color Scheme 1 variables, the card surface of the site (white, grey line, 1rem radius), Webflow Button variants (dark for Accept / Reject, light for Settings / Save; Accept and Reject have the same weight, ICO / EDPB), text roll on hover, the site link style (blue, 35% underline). */
+.ck{position:fixed;left:max(1rem,env(safe-area-inset-left));bottom:max(1rem,env(safe-area-inset-bottom));z-index:2147483000;width:min(26.5rem,calc(100vw - 2rem));opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.625,.05,0,1),transform .6s cubic-bezier(.625,.05,0,1);pointer-events:none}
 .ck.is-open{opacity:1;transform:none;pointer-events:auto}
-.ck-card{background:#fff;border:1px solid #e9eaec;border-radius:1rem;box-shadow:0 12px 40px rgba(11,12,14,.12),0 2px 6px rgba(11,12,14,.06);padding:1.25rem}
-.ck-title{margin:0 0 .5rem;color:#0b0c0e;font-size:1rem;line-height:1.5rem;font-weight:500;letter-spacing:-.2px}
-.ck-text{margin:0;color:#5e636e;font-size:.8125rem;line-height:1.25rem}
-.ck-text a{color:#0059ed;text-decoration:underline}
-.ck-panel{margin-top:1rem;border-top:1px solid #e9eaec}
-.ck-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid #e9eaec;cursor:default}
+.ck-card{padding:1.25rem;border:1px solid var(--color-scheme-1--grey-line);border-radius:1rem;background-color:var(--color-scheme-1--background);box-shadow:0 1px 2px rgba(20,21,26,.05),0 12px 32px rgba(20,21,26,.08);color:var(--color-scheme-1--text)}
+.ck-title{margin:0 0 .5rem;color:var(--color-scheme-1--text);font-size:1rem;line-height:1.5rem;font-weight:500;letter-spacing:-.1px}
+.ck-text{margin:0;color:#717684;font-size:.875rem;line-height:1.25rem;letter-spacing:-.1px}
+.ck-text a,.legal-rich a,.legal-rich .legal-link{color:var(--color-scheme-1--blue);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--color-scheme-1--blue) 35%,transparent);text-underline-offset:3px;transition:text-decoration-color .3s ease}
+.ck-text a:hover,.legal-rich a:hover,.legal-rich .legal-link:hover{text-decoration-color:currentColor}
+.ck-panel{margin-top:1rem;border-top:1px solid var(--color-scheme-1--grey-line)}
+.ck-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--color-scheme-1--grey-line)}
 label.ck-row{cursor:pointer}
-.ck-row_t{margin:0;color:#0b0c0e;font-size:.875rem;line-height:1.25rem;font-weight:500}
-.ck-row_d{margin:.125rem 0 0;color:#717684;font-size:.75rem;line-height:1.125rem}
-.ck-tag{flex:none;color:#717684;font-size:.75rem;white-space:nowrap}
-.ck-sw{flex:none;appearance:none;-webkit-appearance:none;position:relative;width:2.25rem;height:1.25rem;margin:0;border-radius:99px;background:#dee0e3;cursor:pointer;transition:background-color .2s}
-.ck-sw::after{content:"";position:absolute;top:2px;left:2px;width:1rem;height:1rem;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s cubic-bezier(.22,1,.36,1)}
-.ck-sw:checked{background:#0059ed}
+.ck-row_t{margin:0;color:var(--color-scheme-1--text);font-size:.875rem;line-height:1.25rem;font-weight:500}
+.ck-row_d{margin:.125rem 0 0;color:#717684;font-size:.75rem;line-height:1rem}
+.ck-tag{flex:none;color:#717684;font-size:.75rem;line-height:1rem;white-space:nowrap}
+.ck-sw{flex:none;appearance:none;-webkit-appearance:none;position:relative;width:2.25rem;height:1.25rem;margin:0;border-radius:99px;background-color:var(--color-scheme-1--grey-line);cursor:pointer;transition:background-color .3s cubic-bezier(.625,.05,0,1)}
+.ck-sw::after{content:"";position:absolute;top:2px;left:2px;width:1rem;height:1rem;border-radius:50%;background-color:var(--color-scheme-1--background);box-shadow:0 1px 2px rgba(20,21,26,.2);transition:transform .3s cubic-bezier(.625,.05,0,1)}
+.ck-sw:checked{background-color:var(--color-scheme-1--blue)}
 .ck-sw:checked::after{transform:translateX(1rem)}
-.ck-sw:focus-visible,.ck-btn:focus-visible{outline:2px solid #0059ed;outline-offset:2px}
+.ck-sw:focus-visible,.ck .ck-btn:focus-visible{outline:2px solid var(--color-scheme-1--blue);outline-offset:2px}
 .ck-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
-.ck-btn{flex:1 1 auto;min-height:2.5rem;padding:.5rem .875rem;border:1px solid #0b0c0e;border-radius:.625rem;background:#0b0c0e;color:#fff;font:500 .8125rem/1.25rem Inter,system-ui,sans-serif;cursor:pointer;transition:opacity .2s}
-.ck-btn:hover{opacity:.85}
-.ck-btn[data-ck-act="settings"]{background:#fff;color:#0b0c0e;border-color:#dee0e3}
-.ck-btn[hidden],.ck-panel[hidden]{display:none}
-@media (max-width:479px){.ck{left:.75rem;right:.75rem;bottom:.75rem;width:auto}.ck-btn{flex:1 1 40%}}
-@media (prefers-reduced-motion:reduce){.ck{transition:none}}
+.ck .ck-btn{flex:1 1 auto;justify-content:center;text-align:center;cursor:pointer}
+.ck .ck-btn[hidden],.ck-panel[hidden]{display:none!important}
+@media (max-width:479px){.ck{left:.75rem;right:.75rem;bottom:.75rem;width:auto}.ck .ck-btn{flex:1 1 40%}}
+@media (prefers-reduced-motion:reduce){.ck,.ck-sw,.ck-sw::after{transition:none}}
 /* Cookies Policy table and numbered clauses */
 .legal-rich .legal-table-wrap,.legal-rich div:has(>table.legal-table){overflow-x:auto;margin:0 0 1.25rem;border:1px solid #e9eaec;border-radius:.75rem}
 .legal-rich .legal-table{width:100%;min-width:40rem;border-collapse:collapse;font-size:.8125rem;line-height:1.25rem}
