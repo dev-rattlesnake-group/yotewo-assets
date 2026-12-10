@@ -586,7 +586,7 @@ label.ck-row{cursor:pointer}
 .legal-rich .legal-p.legal-sub{margin-left:1.5rem}
 
 /* 127. Events "notify me" form: privacy note under the email field (9 Dec, GDPR). Hero text size step down, site link style. */
-.ev-form_note{margin:.625rem 0 0;color:#717684;font-size:.75rem;line-height:1rem;letter-spacing:-.1px}
-.ev-form_note a{color:var(--color-scheme-1--blue);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--color-scheme-1--blue) 35%,transparent);text-underline-offset:3px;transition:text-decoration-color .3s ease}
-.ev-form_note a:hover{text-decoration-color:currentColor}
+.ev-form_note,.ev-form>p{margin:.625rem 0 0;color:#717684;font-size:.75rem;line-height:1rem;letter-spacing:-.1px}
+.ev-form_note a,.ev-form>p a{color:var(--color-scheme-1--blue);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--color-scheme-1--blue) 35%,transparent);text-underline-offset:3px;transition:text-decoration-color .3s ease}
+.ev-form_note a:hover,.ev-form>p a:hover{text-decoration-color:currentColor}
 .legal-rich .legal-table td:not(:has(*)){color:#717684}
